@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Getting to Know You</title>
+<style>
+:root{--bg:#fff7ec;--ink:#2b2140;--card:#7c4dff;--card2:#ff7a59;--paper:#ffffff;--paul:#1f8a70;--shara:#c2410c;--muted:#6b6280;--done:#d9d2e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17122a;--ink:#f4efff;--card:#6d44ee;--card2:#e0603f;--paper:#272040;--paul:#4fd1ae;--shara:#ffa36b;--muted:#a79fc0;--done:#3a3257}}
+:root[data-theme="dark"]{--bg:#17122a;--ink:#f4efff;--card:#6d44ee;--card2:#e0603f;--paper:#272040;--paul:#4fd1ae;--shara:#ffa36b;--muted:#a79fc0;--done:#3a3257}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{text-align:center;padding:24px 16px 8px}
+h1{margin:0;font-size:clamp(26px,5vw,40px)}
+header p{margin:6px 0 14px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.shuf{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 20px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;max-width:900px;margin:18px auto;padding:0 16px 40px}
+.tile{aspect-ratio:2/3;border:0;border-radius:14px;color:#fff;font-size:34px;font-weight:800;background:linear-gradient(135deg,var(--card),var(--card2));box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .15s}
+.tile:hover{transform:translateY(-4px) rotate(-2deg)}
+.tile.used{background:var(--done);color:var(--muted);box-shadow:none;font-size:22px}
+#ov{position:fixed;inset:0;background:rgba(10,6,25,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+#ov.on{display:flex}
+.stage{perspective:1200px;width:min(440px,100%)}
+.flip{position:relative;width:100%;min-height:520px;transform-style:preserve-3d;transition:transform .7s}
+.flip.open{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:22px;display:flex;flex-direction:column}
+.front{background:linear-gradient(135deg,var(--card),var(--card2));color:#fff;align-items:center;justify-content:center;font-size:90px;font-weight:800}
+.front small{font-size:16px;font-weight:600;margin-top:8px}
+.back{background:var(--paper);transform:rotateY(180deg);gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.q{border-radius:14px;padding:14px;border:2px solid;flex:1}
+.q b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.q span{font-size:19px;line-height:1.35}
+.q.p{border-color:var(--paul)}.q.p b{color:var(--paul)}
+.q.s{border-color:var(--shara)}.q.s b{color:var(--shara)}
+.dicebar{display:flex;align-items:center;gap:14px;justify-content:center}
+.die{width:64px;height:64px;border-radius:14px;background:#fff;color:#222;border:3px solid var(--ink);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;gap:2px}
+.die i{border-radius:50%}.die i.on{background:#222}
+.die.roll{animation:shake .5s}
+@keyframes shake{0%{transform:rotate(0)}25%{transform:rotate(-25deg) scale(1.1)}50%{transform:rotate(25deg)}75%{transform:rotate(-15deg) scale(1.1)}100%{transform:rotate(0)}}
+.rollbtn{background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:10px 18px;font-weight:700}
+#res{text-align:center;font-weight:800;font-size:20px;min-height:28px}
+.close{background:none;border:0;color:var(--muted);text-decoration:underline;padding:4px}
+</style>
+</head>
+<body>
+<header>
+<h1>Getting to Know You</h1>
+<p>Pick a card, flip it, and roll the die to see who answers first.</p>
+<button class="shuf" id="shuf">Shuffle cards</button>
+</header>
+<div class="grid" id="grid"></div>
+<div id="ov"><div class="stage"><div class="flip" id="flip">
+<div class="face front"><span id="num">?</span><small>Tap to flip</small></div>
+<div class="face back">
+<div class="q p"><b>Paul</b><span id="pq"></span></div>
+<div class="q s"><b>Shara</b><span id="sq"></span></div>
+<div class="dicebar"><div class="die" id="die"></div><button class="rollbtn" id="roll">Roll the die</button></div>
+<div id="res">Odd = Paul first, even = Shara first</div>
+<button class="close" id="close">Back to the cards</button>
+</div></div></div></div>
+<script>
+var Q=[
+["What’s your favorite color?","What’s your favorite color?"],
+["What’s your favorite food?","What’s your favorite food?"],
+["What’s your favorite thing to do when you’re not at school?","What’s your favorite thing to do when you’re not working?"],
+["What’s your favorite show or movie?","What’s your favorite show or movie?"],
+["If you could have any superpower, what would it be?","If you could have any superpower, what would it be?"],
+["What’s something you’re really good at?","What’s something you think you’re really good at?"],
+["How many teachers do you have this year, and what do you think of them?","How many different people do you work with, and what do you think of them?"],
+["What’s your favorite subject in school?","What was your favorite subject in school?"],
+["What’s your least favorite subject?","What was your least favorite subject in school?"],
+["What’s something at school that feels easy for you?","What’s something about your work that feels easy for you?"],
+["What’s something you don’t like about school?","What’s something you don’t like about your work?"],
+["Is there anything you wish you had more time to learn about at school?","Is there anything you wish you had more time to learn about?"],
+["Do you like figuring things out on your own, or do you prefer someone to work through things with you?","Do you like figuring things out on your own, or do you prefer someone to work through things with you?"],
+["Do you like learning games (like Blooket)?","Do you like learning games (like Blooket)?"],
+["When something gets hard, what usually helps you keep going?","When something gets hard, what usually helps you keep going?"],
+["Do you like having a plan for what we’re going to do, or deciding as we go?","Do you like having a plan for what we’re going to do, or deciding as we go?"],
+["What’s one thing you’d really like to get better at before 6th grade?","What’s one thing you’d really like to get better at this year?"],
+["What would make you look forward to coming to our sessions?","What would make you look forward to coming to our sessions?"]
+];
+var order=[],used={},cur=null,rolled=false;
+var $=function(i){return document.getElementById(i)};
+function shuffle(){order=Q.map(function(_,i){return i});
+for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+used={};draw()}
+function draw(){var g=$("grid");g.innerHTML="";
+order.forEach(function(qi){var b=document.createElement("button");b.className="tile"+(used[qi]?" used":"");
+b.textContent=used[qi]?"✓":"?";b.setAttribute("aria-label","Pick a card");
+b.onclick=function(){openCard(qi)};g.appendChild(b)})}
+var pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function face(n){var d=$("die");d.innerHTML="";for(var i=0;i<9;i++){var p=document.createElement("i");if(pips[n].indexOf(i)>-1)p.className="on";d.appendChild(p)}}
+function openCard(qi){cur=qi;rolled=false;$("pq").textContent=Q[qi][0];$("sq").textContent=Q[qi][1];
+$("num").textContent="?";face(6);$("res").textContent="Odd = Paul first, even = Shara first";
+$("res").style.color="";$("flip").className="flip";$("ov").className="on";
+setTimeout(function(){$("flip").className="flip open"},350)}
+$("flip").onclick=function(e){if(e.target.closest&&e.target.closest("button"))return;
+$("flip").classList.toggle("open")};
+$("roll").onclick=function(e){e.stopPropagation();var d=$("die");d.classList.remove("roll");void d.offsetWidth;d.classList.add("roll");
+var n=Math.floor(Math.random()*6)+1,k=0;
+var iv=setInterval(function(){face(Math.floor(Math.random()*6)+1);if(++k>6){clearInterval(iv);face(n);
+var paul=n%2===1;$("res").textContent=(paul?"Paul":"Shara")+" answers first!";
+$("res").style.color=paul?"var(--paul)":"var(--shara)"}},70)};
+$("close").onclick=function(e){e.stopPropagation();used[cur]=true;$("ov").className="";draw()};
+$("shuf").onclick=shuffle;
+shuffle();
+</script>
+</body>
+</html>
